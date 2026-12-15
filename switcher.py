@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 TOKEN_LINK = 'https://dash.cloudflare.com/profile/api-tokens'
 WEB_RECORDS = {'A', 'AAAA', 'CNAME'}
+PUBLIC_HEALTH_ATTEMPTS = 60
 
 
 def settings(file):
@@ -231,7 +232,7 @@ def switch(cf, origins, destination, names, prepared):
             changed.append(row)
             cf.write(row, body)
         for name in names:
-            await_health(f'https://{name}', version)
+            await_health(f'https://{name}', version, attempts=PUBLIC_HEALTH_ATTEMPTS)
             if dns_target(cf.record(name)) != expected:
                 raise RuntimeError(f'{name} DNS no longer points to the selected tunnel')
         log(f'Cutover complete. Rollback files: {backup}')
